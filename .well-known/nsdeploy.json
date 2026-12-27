@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "missionbench_desk",
+      "front_man": "missionbench_advisor",
+      "aliases": [
+        "missionbench_desk",
+        "missionbench_advisor"
+      ],
+      "url": "missionbench_desk"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

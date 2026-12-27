@@ -1,0 +1,336 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MissionBench — Open Agentic Compute &amp; Engineering Trade-Study Desk</title>
+  <meta name="description" content="Browser-native deterministic GPU payback, aerospace propulsion/beam, and VA housing trade-study workbench with a 3-agent Open Agentic Web assistant and cross-origin peer composition.">
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="js/workbench-page.js"></script>
+  <script type="module" src="site.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <div>
+        <p class="eyebrow">Open Agentic Web &middot; Deterministic Trade-Study Desk</p>
+        <h1>MissionBench</h1>
+        <p class="lede">Compare local GPU hardware vs. cloud APIs, verify aerospace propulsion &amp; beam margins, and underwrite VA housing cashflow in your browser — with zero server lock-in, SHA-256 trade-study seals, and cross-origin Open Agentic Web peers.</p>
+      </div>
+      <div class="header-badges" aria-label="Session status">
+        <div class="badge"><span>State</span><strong id="workbench-version">v0</strong></div>
+        <div class="badge"><span>Staged</span><strong id="staged-count">0</strong></div>
+        <div class="badge"><span>Sealed</span><strong id="sealed-count">0</strong></div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="card" aria-labelledby="calculators-heading">
+      <div class="section-head">
+        <div>
+          <h2 id="calculators-heading">1. Deterministic Trade Calculators (No AI Key Required)</h2>
+          <p class="muted">Every calculation runs locally in JavaScript using closed-form formulas. Stage any result onto your comparison workbench below.</p>
+        </div>
+        <div class="tabs" role="tablist" aria-label="Calculator domains">
+          <button type="button" id="tab-btn-gpu" class="tab-btn is-active" role="tab" aria-selected="true" aria-controls="panel-gpu">GPU vs Cloud ROI</button>
+          <button type="button" id="tab-btn-aerospace" class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-aerospace">Aerospace &amp; Beam</button>
+          <button type="button" id="tab-btn-va_housing" class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-va_housing">VA Housing Cashflow</button>
+        </div>
+      </div>
+
+      <!-- Panel 1: GPU vs Cloud -->
+      <div id="panel-gpu" class="calc-panel" role="tabpanel" aria-labelledby="tab-btn-gpu">
+        <form id="gpu-form" class="calc-grid">
+          <label class="span-2">
+            Hardware Preset
+            <select id="gpu-preset"></select>
+          </label>
+          <label>
+            Hardware Capex (USD)
+            <input id="gpu-capex" type="number" min="100" max="250000" step="50" required>
+          </label>
+          <label>
+            Load Power (W)
+            <input id="gpu-load-watts" type="number" min="10" max="10000" step="10" required>
+          </label>
+          <label>
+            Idle Power (W)
+            <input id="gpu-idle-watts" type="number" min="0" max="5000" step="5" required>
+          </label>
+          <label>
+            Electricity Rate ($/kWh)
+            <input id="gpu-kwh-rate" type="number" min="0.01" max="2.5" step="0.01" required>
+          </label>
+          <label>
+            Active Hours / Day
+            <input id="gpu-hours" type="number" min="0.5" max="24" step="0.5" required>
+          </label>
+          <label>
+            Monthly Volume (M tokens)
+            <input id="gpu-tokens" type="number" min="1" max="50000" step="1" required>
+          </label>
+          <label>
+            Cloud Blended Rate ($/1M tok)
+            <input id="gpu-cloud-rate" type="number" min="0.05" max="500" step="0.05" required>
+          </label>
+          <label>
+            Horizon (Months)
+            <input id="gpu-horizon" type="number" min="1" max="120" step="1" required>
+          </label>
+          <div class="form-actions span-2">
+            <button type="submit" class="btn-primary">Recalculate GPU Payback</button>
+            <button type="button" id="stage-gpu-btn" class="btn-secondary">Stage onto Workbench</button>
+          </div>
+          <p id="gpu-error" class="form-error span-2" role="alert" hidden></p>
+        </form>
+
+        <div class="results-box">
+          <div class="kpi-row">
+            <div class="kpi"><span>Monthly Power</span><strong id="gpu-out-power">—</strong></div>
+            <div class="kpi"><span>Monthly Cloud</span><strong id="gpu-out-cloud">—</strong></div>
+            <div class="kpi"><span>Monthly Savings</span><strong id="gpu-out-savings">—</strong></div>
+            <div class="kpi"><span>Break-Even</span><strong id="gpu-out-breakeven">—</strong></div>
+            <div class="kpi"><span>Horizon Net</span><strong id="gpu-out-horizon">—</strong></div>
+            <div class="kpi"><span>Local Effective Rate</span><strong id="gpu-out-per-million">—</strong></div>
+          </div>
+          <p id="gpu-out-recommendation" class="verdict-line"></p>
+          <div id="gpu-chart" class="chart-box"></div>
+        </div>
+      </div>
+
+      <!-- Panel 2: Aerospace & Beam -->
+      <div id="panel-aerospace" class="calc-panel" role="tabpanel" aria-labelledby="tab-btn-aerospace" hidden>
+        <form id="aero-form" class="calc-grid">
+          <label>
+            Engineering Preset
+            <select id="aero-preset"></select>
+          </label>
+          <label>
+            Analysis Mode
+            <select id="aero-mode">
+              <option value="propulsion">Propulsion (Tsiolkovsky Rocket Equation)</option>
+              <option value="beam">Structural Beam (Euler-Bernoulli Bending)</option>
+            </select>
+          </label>
+
+          <div id="aero-propulsion-fields" class="subgrid span-2">
+            <label>
+              Specific Impulse Isp (s)
+              <input id="aero-isp" type="number" min="50" max="10000" step="1">
+            </label>
+            <label>
+              Initial Wet Mass m0 (kg)
+              <input id="aero-wet" type="number" min="0.5" max="10000000" step="1">
+            </label>
+            <label>
+              Final Dry Mass mf (kg)
+              <input id="aero-dry" type="number" min="0.1" max="10000000" step="1">
+            </label>
+            <label>
+              Target Delta-V (m/s, optional)
+              <input id="aero-target-dv" type="number" min="1" max="50000" step="10">
+            </label>
+          </div>
+
+          <div id="aero-beam-fields" class="subgrid span-2" hidden>
+            <label>
+              Support Type
+              <select id="aero-support">
+                <option value="cantilever">Cantilever (Tip Point Load)</option>
+                <option value="simply_supported">Simply Supported (Mid-Span Load)</option>
+              </select>
+            </label>
+            <label>
+              Span L (m)
+              <input id="aero-span" type="number" min="0.05" max="100" step="0.05">
+            </label>
+            <label>
+              Point Load F (N)
+              <input id="aero-load" type="number" min="1" max="5000000" step="10">
+            </label>
+            <label>
+              Modulus E (GPa)
+              <input id="aero-modulus" type="number" min="1" max="1000" step="0.1">
+            </label>
+            <label>
+              Inertia I (cm&sup4;)
+              <input id="aero-inertia" type="number" min="0.01" max="5000000" step="0.5">
+            </label>
+            <label>
+              Section Modulus S (cm&sup3;)
+              <input id="aero-section" type="number" min="0.01" max="500000" step="0.1">
+            </label>
+            <label>
+              Yield Strength (MPa)
+              <input id="aero-yield" type="number" min="10" max="3000" step="1">
+            </label>
+          </div>
+
+          <div class="form-actions span-2">
+            <button type="submit" class="btn-primary">Run Physics Check</button>
+            <button type="button" id="stage-aero-btn" class="btn-secondary">Stage onto Workbench</button>
+          </div>
+          <p id="aero-error" class="form-error span-2" role="alert" hidden></p>
+        </form>
+
+        <div class="results-box">
+          <div class="kpi-row">
+            <div class="kpi"><span>Primary Result</span><strong id="aero-out-primary">—</strong></div>
+            <div class="kpi"><span>Secondary Margins</span><strong id="aero-out-secondary">—</strong></div>
+          </div>
+          <p id="aero-out-verdict" class="verdict-line"></p>
+        </div>
+      </div>
+
+      <!-- Panel 3: VA Housing -->
+      <div id="panel-va_housing" class="calc-panel" role="tabpanel" aria-labelledby="tab-btn-va_housing" hidden>
+        <form id="va-form" class="calc-grid">
+          <label class="span-2">
+            VA Loan Preset
+            <select id="va-preset"></select>
+          </label>
+          <label>
+            Purchase Price (USD)
+            <input id="va-price" type="number" min="50000" max="5000000" step="1000">
+          </label>
+          <label>
+            Down Payment (%)
+            <input id="va-down" type="number" min="0" max="80" step="0.5">
+          </label>
+          <label>
+            Annual Rate (%)
+            <input id="va-rate" type="number" min="0.5" max="18" step="0.05">
+          </label>
+          <label>
+            Loan Term (Years)
+            <input id="va-term" type="number" min="5" max="40" step="1">
+          </label>
+          <label>
+            Funding Fee Status
+            <select id="va-fee-status">
+              <option value="first_use">First Use (2.15% / 1.5% / 1.25%)</option>
+              <option value="subsequent_use">Subsequent Use (3.3% / 1.5% / 1.25%)</option>
+              <option value="exempt">Funding Fee Exempt (0%)</option>
+            </select>
+          </label>
+          <label>
+            Monthly BAH / Rent Offset ($)
+            <input id="va-bah" type="number" min="0" max="25000" step="25">
+          </label>
+          <label>
+            Monthly Tax + Ins + HOA ($)
+            <input id="va-escrow" type="number" min="0" max="10000" step="10">
+          </label>
+          <label>
+            Monthly Maintenance Reserve ($)
+            <input id="va-maint" type="number" min="0" max="5000" step="10">
+          </label>
+          <div class="form-actions span-2">
+            <button type="submit" class="btn-primary">Calculate VA Cashflow</button>
+            <button type="button" id="stage-va-btn" class="btn-secondary">Stage onto Workbench</button>
+          </div>
+          <p id="va-error" class="form-error span-2" role="alert" hidden></p>
+        </form>
+
+        <div class="results-box">
+          <div class="kpi-row">
+            <div class="kpi"><span>Financed Loan</span><strong id="va-out-loan">—</strong></div>
+            <div class="kpi"><span>Monthly Outflow</span><strong id="va-out-outflow">—</strong></div>
+            <div class="kpi"><span>Monthly Net Cashflow</span><strong id="va-out-cashflow">—</strong></div>
+          </div>
+          <p id="va-out-verdict" class="verdict-line"></p>
+        </div>
+      </div>
+    </section>
+
+    <section class="two-col">
+      <!-- Private Budget Vault -->
+      <section class="card" aria-labelledby="vault-heading">
+        <h2 id="vault-heading">2. Browser-Local Private Budget Vault</h2>
+        <p class="muted">Optional ceiling for your session. Never sent to models or partner sites; agents only see a coarse band (<code>comfortable-within-cap</code>, <code>tight-within-cap</code>, or <code>exceeds-private-cap</code>).</p>
+        <form id="vault-form" class="stack-form">
+          <label>
+            Private Max Capital Ceiling (USD)
+            <input id="vault-budget-cap" type="number" min="1" max="10000000" step="100" placeholder="e.g. 5000">
+          </label>
+          <label>
+            Private Project Codename (optional)
+            <input id="vault-codename" type="text" maxlength="48" placeholder="Stays in browser memory only">
+          </label>
+          <button type="submit" class="btn-secondary">Lock Private Ceiling</button>
+          <p id="vault-error" class="form-error" role="alert" hidden></p>
+          <p id="vault-status" class="status-note" role="status"></p>
+        </form>
+      </section>
+
+      <!-- Staged Scenarios + Commit Ledger -->
+      <section class="card" aria-labelledby="workbench-heading">
+        <h2 id="workbench-heading">3. Staged Scenarios &amp; SHA-256 Sealed Ledger</h2>
+        <p id="workbench-error" class="form-error" role="alert" hidden></p>
+        <ul id="staged-list" class="item-list"></ul>
+
+        <form id="commit-form" class="stack-form commit-box">
+          <h3>Seal Staged Scenarios (Irreversible in Session Ledger)</h3>
+          <label>
+            Trade Study Title
+            <input id="commit-title" type="text" minlength="3" maxlength="80" placeholder="e.g. Q1 2027 Local Compute vs Cloud Study">
+          </label>
+          <label>
+            Engineer / Author Label
+            <input id="commit-author" type="text" minlength="2" maxlength="60" placeholder="e.g. Ethan S.">
+          </label>
+          <label>
+            Engineering Notes (optional)
+            <textarea id="commit-notes" rows="2" maxlength="240" placeholder="Assumptions, tariff source, or partner quote reference"></textarea>
+          </label>
+          <button type="submit" class="btn-primary">Seal Trade Study (SHA-256)</button>
+          <p id="commit-error" class="form-error" role="alert" hidden></p>
+        </form>
+
+        <h3>Sealed Session Studies</h3>
+        <ul id="sealed-list" class="item-list"></ul>
+      </section>
+    </section>
+
+    <!-- Published Assistant Section (Official Reference Runtime Mount) -->
+    <section id="assistant" class="assistant card" aria-labelledby="assistant-heading">
+      <h2 id="assistant-heading">Ask MissionBench</h2>
+      <p>Run GPU payback, aerospace propulsion/beam, and VA housing trade studies, stage scenarios, seal SHA-256 dossiers after confirmation, and consult cross-origin Open Agentic Web peers for live cloud rate cards and grid carbon intensity.</p>
+      <p class="assistant-note">Your messages and this page's data go to the LLM provider you choose in the settings below. You confirm every irreversible seal or revocation before it happens, and you approve every cross-origin partner call on its consent card.</p>
+      <p id="assistant-status" role="status">Connecting the assistant… If this message stays, the assistant could not load. You can still use the page directly.</p>
+      <div id="agent-app">
+        <div data-ns-slot="header"></div>
+        <div class="assistant-panels">
+          <div data-ns-slot="chat"></div>
+          <div data-ns-slot="agents"></div>
+        </div>
+        <div data-ns-slot="settings"></div>
+      </div>
+    </section>
+
+    <!-- Grounded Reference Facts (Read by get_workbench_state and bridge-actions.js) -->
+    <section class="card facts-card" aria-labelledby="facts-heading">
+      <h2 id="facts-heading">Methodology, Privacy Boundary &amp; Linked Open Agentic Web Peers</h2>
+      <dl class="facts-grid">
+        <dt>Deterministic Math</dt>
+        <dd id="fact-methodology">GPU payback uses 30.4375 days/month for active + idle power kWh vs monthly cloud token spend. Rocket delta-v uses Tsiolkovsky with g0 = 9.80665 m/s^2. Beam bending checks Euler-Bernoulli max deflection against L/300 and max bending stress against FoS >= 2.0. VA loans apply standard 2026 funding-fee tiers (2.15% first use 0% down, 3.3% subsequent use 0% down, 1.5% at 5%+, 1.25% at 10%+, 0% exempt).</dd>
+        <dt>Privacy &amp; sly_data</dt>
+        <dd id="fact-privacy">Your Private Budget Vault stays in browser memory only and is never transmitted to LLM routers or partner origins. Sealed studies emit a private seal code (study_seal_code) via sly_data visible only to you in chat.</dd>
+        <dt>Scope Limits</dt>
+        <dd id="fact-limitations">MissionBench does not execute hardware purchases, file lender applications, submit structural certifications, process payments, or store accounts on a remote server. All sealed studies live in your browser session ledger.</dd>
+        <dt>Linked Peers</dt>
+        <dd>
+          Live cloud compute &amp; 470+ LLM rates: <a id="link-pricing-beacon" href="https://pricing-beacon-hub.github.io/" target="_blank" rel="noopener noreferrer">Pricing Beacon</a> &middot;
+          Live 48-hour datacenter grid carbon intensity: <a id="link-carbon-pulse" href="https://carbonpulse-oracle-262249810904.us-central1.run.app/" target="_blank" rel="noopener noreferrer">CarbonPulse Oracle</a> &middot;
+          Companion standalone tools: <a id="link-sawyer-catalog" href="https://ethansawyerpgh-collab.github.io/sawyer-digital-tools/" target="_blank" rel="noopener noreferrer">Sawyer Digital Tools</a>
+        </dd>
+      </dl>
+    </section>
+  </main>
+
+  <footer class="site-footer container">
+    <p>MissionBench &middot; MIT Open Source &middot; Callable by any Open Agentic Website via <code>bridge/bridge-actions.js</code> &middot; <a href="./agent-manifest.json">agent-manifest.json</a> &middot; <a href="./missionbench_desk.network.json">missionbench_desk.network.json</a></p>
+  </footer>
+</body>
+</html>
