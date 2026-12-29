@@ -19,13 +19,13 @@ export class WorkbenchPage {
 
     this.lastGpuResult = MissionMath.simulateGpuPayback(MissionCatalog.GPU_PRESETS[0]);
     this.lastAeroResult = MissionMath.calculateAerospaceTrade(MissionCatalog.AEROSPACE_PRESETS[0]);
-    this.lastVaResult = MissionMath.calculateVaHousing(MissionCatalog.VA_PRESETS[0]);
+    this.lastRentalResult = MissionMath.calculateRentalCashflow(MissionCatalog.RENTAL_PRESETS[0]);
 
     this.bindEvents();
     this.populatePresetSelectors();
     this.applyGpuPresetValues(MissionCatalog.GPU_PRESETS[0]);
     this.applyAeroPresetValues(MissionCatalog.AEROSPACE_PRESETS[0]);
-    this.applyVaPresetValues(MissionCatalog.VA_PRESETS[0]);
+    this.applyRentalPresetValues(MissionCatalog.RENTAL_PRESETS[0]);
     this.renderAll();
   }
 
@@ -37,7 +37,7 @@ export class WorkbenchPage {
     return {
       gpuPresets: MissionCatalog.GPU_PRESETS.map((p) => ({ ...p })),
       aerospacePresets: MissionCatalog.AEROSPACE_PRESETS.map((p) => ({ ...p })),
-      vaPresets: MissionCatalog.VA_PRESETS.map((p) => ({ ...p })),
+      rentalPresets: MissionCatalog.RENTAL_PRESETS.map((p) => ({ ...p })),
       limits: { ...MissionCatalog.LIMITS },
       partners: {
         pricingBeacon: { ...MissionCatalog.PARTNERS.pricingBeacon },
@@ -131,8 +131,8 @@ export class WorkbenchPage {
     return MissionMath.calculateAerospaceTrade(args);
   }
 
-  calculateVaHousing(args) {
-    const result = MissionMath.calculateVaHousing(args);
+  calculateRentalCashflow(args) {
+    const result = MissionMath.calculateRentalCashflow(args);
     if (!result.ok) {
       return result;
     }
@@ -181,19 +181,19 @@ export class WorkbenchPage {
       } else if (domain === "aerospace") {
         calc = MissionMath.calculateAerospaceTrade({ ...found.preset, ...(args.overrides || {}) });
       } else {
-        calc = MissionMath.calculateVaHousing({ ...found.preset, ...(args.overrides || {}) });
+        calc = MissionMath.calculateRentalCashflow({ ...found.preset, ...(args.overrides || {}) });
       }
     } else if (domain === "gpu") {
       calc = MissionMath.simulateGpuPayback(args.overrides || {});
     } else if (domain === "aerospace") {
       calc = MissionMath.calculateAerospaceTrade(args.overrides || {});
-    } else if (domain === "va_housing") {
-      calc = MissionMath.calculateVaHousing(args.overrides || {});
+    } else if (domain === "rental_housing") {
+      calc = MissionMath.calculateRentalCashflow(args.overrides || {});
     } else {
       return {
         ok: false,
         field: "domain",
-        reason: 'Provide a valid presetId or domain ("gpu", "aerospace", or "va_housing").',
+        reason: 'Provide a valid presetId or domain ("gpu", "aerospace", or "rental_housing").',
       };
     }
 
@@ -535,7 +535,7 @@ export class WorkbenchPage {
     };
     fill("gpu-preset", MissionCatalog.GPU_PRESETS);
     fill("aero-preset", MissionCatalog.AEROSPACE_PRESETS);
-    fill("va-preset", MissionCatalog.VA_PRESETS);
+    fill("rental-preset", MissionCatalog.RENTAL_PRESETS);
   }
 
   applyGpuPresetValues(preset) {
@@ -579,15 +579,15 @@ export class WorkbenchPage {
     }
   }
 
-  applyVaPresetValues(preset) {
-    this.setVal("va-price", preset.purchasePriceUsd);
-    this.setVal("va-down", preset.downPaymentPct);
-    this.setVal("va-rate", preset.annualRatePct);
-    this.setVal("va-term", preset.termYears);
-    this.setVal("va-fee-status", preset.fundingFeeStatus);
-    this.setVal("va-bah", preset.monthlyBahOrRentUsd);
-    this.setVal("va-escrow", preset.monthlyTaxInsuranceHoaUsd);
-    this.setVal("va-maint", preset.monthlyMaintenanceReserveUsd);
+  applyRentalPresetValues(preset) {
+    this.setVal("rental-price", preset.purchasePriceUsd);
+    this.setVal("rental-down", preset.downPaymentPct);
+    this.setVal("rental-rate", preset.annualRatePct);
+    this.setVal("rental-term", preset.termYears);
+    this.setVal("rental-program", preset.loanProgram);
+    this.setVal("rental-rent", preset.monthlyRentUsd);
+    this.setVal("rental-escrow", preset.monthlyTaxInsuranceHoaUsd);
+    this.setVal("rental-maint", preset.monthlyMaintenanceReserveUsd);
   }
 
   readGpuFormInput() {
@@ -626,21 +626,21 @@ export class WorkbenchPage {
     };
   }
 
-  readVaFormInput() {
+  readRentalFormInput() {
     return {
-      purchasePriceUsd: Number(this.byId("va-price")?.value),
-      downPaymentPct: Number(this.byId("va-down")?.value),
-      annualRatePct: Number(this.byId("va-rate")?.value),
-      termYears: Number(this.byId("va-term")?.value),
-      fundingFeeStatus: this.byId("va-fee-status")?.value || "first_use",
-      monthlyBahOrRentUsd: Number(this.byId("va-bah")?.value),
-      monthlyTaxInsuranceHoaUsd: Number(this.byId("va-escrow")?.value),
-      monthlyMaintenanceReserveUsd: Number(this.byId("va-maint")?.value),
+      purchasePriceUsd: Number(this.byId("rental-price")?.value),
+      downPaymentPct: Number(this.byId("rental-down")?.value),
+      annualRatePct: Number(this.byId("rental-rate")?.value),
+      termYears: Number(this.byId("rental-term")?.value),
+      loanProgram: this.byId("rental-program")?.value || "conventional",
+      monthlyRentUsd: Number(this.byId("rental-rent")?.value),
+      monthlyTaxInsuranceHoaUsd: Number(this.byId("rental-escrow")?.value),
+      monthlyMaintenanceReserveUsd: Number(this.byId("rental-maint")?.value),
     };
   }
 
   bindEvents() {
-    const tabs = ["gpu", "aerospace", "va_housing"];
+    const tabs = ["gpu", "aerospace", "rental_housing"];
     for (const tab of tabs) {
       const btn = this.byId(`tab-btn-${tab}`);
       if (btn) {
@@ -724,31 +724,31 @@ export class WorkbenchPage {
       });
     }
 
-    const vaPreset = this.byId("va-preset");
-    if (vaPreset) {
-      vaPreset.addEventListener("change", () => {
-        const found = MissionCatalog.findPreset(vaPreset.value);
+    const rentalPreset = this.byId("rental-preset");
+    if (rentalPreset) {
+      rentalPreset.addEventListener("change", () => {
+        const found = MissionCatalog.findPreset(rentalPreset.value);
         if (found) {
-          this.applyVaPresetValues(found.preset);
-          this.recalculateVa();
+          this.applyRentalPresetValues(found.preset);
+          this.recalculateRental();
         }
       });
     }
 
-    const vaForm = this.byId("va-form");
-    if (vaForm) {
-      vaForm.addEventListener("submit", (event) => {
+    const rentalForm = this.byId("rental-form");
+    if (rentalForm) {
+      rentalForm.addEventListener("submit", (event) => {
         event.preventDefault();
-        this.recalculateVa();
+        this.recalculateRental();
       });
     }
 
-    const stageVaBtn = this.byId("stage-va-btn");
-    if (stageVaBtn) {
-      stageVaBtn.addEventListener("click", () => {
-        const input = this.readVaFormInput();
-        const label = `VA Housing (${MissionMath.money(input.purchasePriceUsd)} @ ${input.annualRatePct}%)`;
-        const res = this.stageScenario({ label, domain: "va_housing", overrides: input });
+    const stageRentalBtn = this.byId("stage-rental-btn");
+    if (stageRentalBtn) {
+      stageRentalBtn.addEventListener("click", () => {
+        const input = this.readRentalFormInput();
+        const label = `Rental Cashflow (${MissionMath.money(input.purchasePriceUsd)} @ ${input.annualRatePct}%)`;
+        const res = this.stageScenario({ label, domain: "rental_housing", overrides: input });
         if (!res.ok) {
           this.showError("workbench-error", res.reason);
         }
@@ -808,28 +808,28 @@ export class WorkbenchPage {
     this.renderAeroOutput();
   }
 
-  recalculateVa() {
-    this.clearError("va-error");
-    const res = this.calculateVaHousing(this.readVaFormInput());
+  recalculateRental() {
+    this.clearError("rental-error");
+    const res = this.calculateRentalCashflow(this.readRentalFormInput());
     if (!res.ok) {
-      this.showError("va-error", res.reason);
+      this.showError("rental-error", res.reason);
       return;
     }
-    this.lastVaResult = res;
-    this.renderVaOutput();
+    this.lastRentalResult = res;
+    this.renderRentalOutput();
   }
 
   renderAll() {
     this.renderTabs();
     this.renderGpuOutput();
     this.renderAeroOutput();
-    this.renderVaOutput();
+    this.renderRentalOutput();
     this.renderVaultStatus();
     this.renderWorkbench();
   }
 
   renderTabs() {
-    for (const tab of ["gpu", "aerospace", "va_housing"]) {
+    for (const tab of ["gpu", "aerospace", "rental_housing"]) {
       const panel = this.byId(`panel-${tab}`);
       const btn = this.byId(`tab-btn-${tab}`);
       const active = this.activeTab === tab;
@@ -933,15 +933,15 @@ export class WorkbenchPage {
     }
   }
 
-  renderVaOutput() {
-    const r = this.lastVaResult;
+  renderRentalOutput() {
+    const r = this.lastRentalResult;
     if (!r || !r.ok) {
       return;
     }
-    this.setText("va-out-loan", `${r.financedLoanFormatted} (incl. ${r.fundingFeePct}% fee: ${r.fundingFeeFormatted})`);
-    this.setText("va-out-outflow", `${r.totalMonthlyOutflowFormatted}/mo (P&I ${r.monthlyPrincipalInterestFormatted})`);
-    this.setText("va-out-cashflow", `${r.monthlyNetCashflowFormatted}/mo`);
-    this.setText("va-out-verdict", r.verdict);
+    this.setText("rental-out-loan", `${r.financedLoanFormatted} (incl. ${r.upfrontFeePct}% fee: ${r.upfrontFeeFormatted})`);
+    this.setText("rental-out-outflow", `${r.totalMonthlyOutflowFormatted}/mo (P&I ${r.monthlyPrincipalInterestFormatted} + PMI ${r.monthlyPmiFormatted})`);
+    this.setText("rental-out-cashflow", `${r.monthlyNetCashflowFormatted}/mo`);
+    this.setText("rental-out-verdict", r.verdict);
   }
 
   renderVaultStatus() {

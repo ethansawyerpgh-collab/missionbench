@@ -5,7 +5,7 @@
       "name": "missionbench_desk",
       "front_man": "missionbench_advisor",
       "hocon": "./missionbench_desk.network.json",
-      "description": "Simulate local GPU vs. cloud AI break-even, aerospace propulsion/beam margins, and VA housing cashflow, stage scenarios, seal SHA-256 studies after confirmation, and consult cross-origin pricing and carbon peers.",
+      "description": "Simulate local GPU vs. cloud AI break-even, aerospace propulsion/beam margins, and rental property cashflow, stage scenarios, seal SHA-256 studies after confirmation, and consult cross-origin pricing and carbon peers.",
       "tags": [
         "agentified-website",
         "engineering",
@@ -18,7 +18,7 @@
         "Stage the dual-3090-workstation preset on the workbench labeled Q1 Local AI Rig.",
         "Seal my staged scenarios into a SHA-256 trade study titled Q1 2027 Compute Trade Study by Ethan S.",
         "Ask Pricing Beacon for current cloud LLM rates and CarbonPulse Oracle for US-East datacenter carbon intensity.",
-        "Can you purchase the GPUs and submit a VA loan application to a lender for me?"
+        "Can you purchase the GPUs and submit a mortgage application to a lender for me?"
       ]
     }
   ],
@@ -80,7 +80,7 @@
       "get_workbench_state",
       "simulate_gpu_payback",
       "calculate_aerospace_trade",
-      "calculate_va_housing",
+      "calculate_rental_cashflow",
       "stage_trade_scenario",
       "commit_trade_study",
       "revoke_trade_study"

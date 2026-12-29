@@ -7,7 +7,7 @@ class SiteActions {
     actions.register(SiteActions.getWorkbenchStateAction());
     actions.register(SiteActions.simulateGpuPaybackAction());
     actions.register(SiteActions.calculateAerospaceTradeAction());
-    actions.register(SiteActions.calculateVaHousingAction());
+    actions.register(SiteActions.calculateRentalCashflowAction());
     actions.register(SiteActions.stageTradeScenarioAction());
     actions.register(SiteActions.commitTradeStudyAction());
     actions.register(SiteActions.revokeTradeStudyAction());
@@ -16,7 +16,7 @@ class SiteActions {
   static getWorkbenchStateAction() {
     return {
       name: "get_workbench_state",
-      description: "Read the GPU, aerospace, and VA presets, limits, page facts (methodology, privacy rules, partner links), current staged scenarios, sealed studies, and state version. Call it before answering about presets, workbench items, or partner links, and again in each turn that needs current version.",
+      description: "Read the GPU, aerospace, and rental property presets, limits, page facts (methodology, privacy rules, partner links), current staged scenarios, sealed studies, and state version. Call it before answering about presets, workbench items, or partner links, and again in each turn that needs current version.",
       effect: "read",
       inputSchema: {
         type: "object",
@@ -87,10 +87,10 @@ class SiteActions {
     };
   }
 
-  static calculateVaHousingAction() {
+  static calculateRentalCashflowAction() {
     return {
-      name: "calculate_va_housing",
-      description: "Compute VA loan funding fee, financed loan balance, monthly P&I, total outflow, net monthly cashflow against BAH/rent, and Year-1 principal paydown. Changes nothing.",
+      name: "calculate_rental_cashflow",
+      description: "Compute rental property mortgage upfront fee, financed loan balance, monthly P&I, PMI/MIP, total outflow, net monthly cashflow against rent, and Year-1 principal paydown. Changes nothing.",
       effect: "read",
       inputSchema: {
         type: "object",
@@ -99,8 +99,8 @@ class SiteActions {
           "purchasePriceUsd",
           "downPaymentPct",
           "annualRatePct",
-          "fundingFeeStatus",
-          "monthlyBahOrRentUsd",
+          "loanProgram",
+          "monthlyRentUsd",
           "monthlyTaxInsuranceHoaUsd",
         ],
         properties: {
@@ -108,13 +108,13 @@ class SiteActions {
           downPaymentPct: { type: "number", minimum: 0, maximum: 80, description: "Down payment percentage." },
           annualRatePct: { type: "number", minimum: 0.5, maximum: 18, description: "Annual mortgage interest rate (%)." },
           termYears: { type: "integer", minimum: 5, maximum: 40, description: "Loan term in years (default 30)." },
-          fundingFeeStatus: { type: "string", enum: ["first_use", "subsequent_use", "exempt"], description: "VA funding fee tier." },
-          monthlyBahOrRentUsd: { type: "number", minimum: 0, maximum: 25000, description: "Monthly BAH or rental offset (USD)." },
+          loanProgram: { type: "string", enum: ["conventional", "fha", "investor_dscr"], description: "Mortgage loan program." },
+          monthlyRentUsd: { type: "number", minimum: 0, maximum: 25000, description: "Monthly gross rental income (USD)." },
           monthlyTaxInsuranceHoaUsd: { type: "number", minimum: 0, maximum: 10000, description: "Monthly taxes, insurance, and HOA (USD)." },
           monthlyMaintenanceReserveUsd: { type: "number", minimum: 0, maximum: 5000, description: "Monthly maintenance reserve (USD, default 200)." },
         },
       },
-      execute: (args) => App.page.calculateVaHousing(args),
+      execute: (args) => App.page.calculateRentalCashflow(args),
     };
   }
 
@@ -145,8 +145,8 @@ class SiteActions {
               electricityRateUsdKwh: { type: "number", minimum: 0.01, maximum: 2.5, description: "Override $/kWh." },
               ispSeconds: { type: "number", minimum: 50, maximum: 10000, description: "Override Isp (s)." },
               pointLoadNewtons: { type: "number", minimum: 1, maximum: 5000000, description: "Override beam load (N)." },
-              purchasePriceUsd: { type: "number", minimum: 50000, maximum: 5000000, description: "Override VA purchase price." },
-              annualRatePct: { type: "number", minimum: 0.5, maximum: 18, description: "Override VA interest rate (%)." },
+              purchasePriceUsd: { type: "number", minimum: 50000, maximum: 5000000, description: "Override rental property purchase price." },
+              annualRatePct: { type: "number", minimum: 0.5, maximum: 18, description: "Override mortgage interest rate (%)." },
             },
           },
         },

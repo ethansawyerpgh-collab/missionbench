@@ -4,7 +4,7 @@
 **Agent Network URL:** `https://ethansawyerpgh-collab.github.io/missionbench/missionbench_desk`  
 **License:** MIT
 
-MissionBench is a 100% static, browser-native Open Agentic Website that runs closed-form local GPU vs. cloud API payback modeling, aerospace propulsion (Tsiolkovsky rocket equation) & structural beam (Euler-Bernoulli bending/stiffness) margin checks, and VA loan housing cashflow underwriting — directly in the visitor's browser with **zero backend servers**.
+MissionBench is a 100% static, browser-native Open Agentic Website that runs closed-form local GPU vs. cloud API payback modeling, aerospace propulsion (Tsiolkovsky rocket equation) & structural beam (Euler-Bernoulli bending/stiffness) margin checks, and rental property mortgage cashflow underwriting — directly in the visitor's browser with **zero backend servers**.
 
 Every calculator works immediately with **no AI key required**. Adding your own key (BYOK, e.g. Mozilla Otari, OpenRouter, OpenAI, Gemini, or Anthropic) activates the 3-agent Neuro SAN network in your browser.
 
@@ -12,8 +12,8 @@ Every calculator works immediately with **no AI key required**. Adding your own 
 
 ## Multi-Agent Architecture (`missionbench_desk.hocon`)
 
-1. **`missionbench_advisor` (Front Agent):** Handles deterministic reads (`website_get_workbench_state`, `website_simulate_gpu_payback`, `website_calculate_aerospace_trade`, `website_calculate_va_housing`), reversible workbench staging (`website_stage_trade_scenario`), specialist delegation, and cross-origin peer calls. Cannot commit or revoke ledger records directly.
-2. **`missionbench_engineer` (Sensitivity & Margin Specialist):** Runs multi-point sensitivity sweeps (electricity +/- 25%, beam load +20%, VA rate sweeps) using read-only deterministic tools without modifying page state.
+1. **`missionbench_advisor` (Front Agent):** Handles deterministic reads (`website_get_workbench_state`, `website_simulate_gpu_payback`, `website_calculate_aerospace_trade`, `website_calculate_rental_cashflow`), reversible workbench staging (`website_stage_trade_scenario`), specialist delegation, and cross-origin peer calls. Cannot commit or revoke ledger records directly.
+2. **`missionbench_engineer` (Sensitivity & Margin Specialist):** Runs multi-point sensitivity sweeps (electricity +/- 25%, beam load +20%, multi-rate mortgage sweeps) using read-only deterministic tools without modifying page state.
 3. **`missionbench_sealer` (Irreversible Commitments Specialist):** Separate-permission specialist that owns `website_commit_trade_study` and `website_revoke_trade_study`. Checks optimistic `expectedVersion`, triggers a human-readable confirmation dialog before execution, seals canonical JSON with a bit-exact FIPS 180-4 **SHA-256** digest, and emits a private `study_seal_code` through named `sly_data`.
 
 ---
@@ -37,10 +37,10 @@ MissionBench composes live with two independent cross-origin Open Agentic Websit
 
 Other Open Agentic Websites can call `https://ethansawyerpgh-collab.github.io/missionbench/missionbench_desk` over HTTPS + CORS. MissionBench's action bridge (`bridge/bridge-actions.js`) shares **4 public read-only deterministic actions** with every origin (`callerOrigins: ["*"]`):
 
-- `get_workbench_state` (public GPU/aerospace/VA presets, limits, methodology facts — never visitor scenarios or private budget vault)
+- `get_workbench_state` (public GPU/aerospace/rental presets, limits, methodology facts — never visitor scenarios or private budget vault)
 - `simulate_gpu_payback`
 - `calculate_aerospace_trade`
-- `calculate_va_housing`
+- `calculate_rental_cashflow`
 
 No write or irreversible action is shared over the bridge.
 
@@ -69,7 +69,7 @@ node skills/agentify-website/scripts/serve_site.mjs path/to/missionbench --port 
 
 - `index.html`, `styles.css` — Interactive zero-key calculators, private budget vault, SHA-256 ledger, and `#agent-app` runtime mount
 - `js/catalog.js` — Public presets, limits, and peer directory metadata
-- `js/physics-math.js` — Closed-form GPU TCO, Tsiolkovsky propulsion, Euler-Bernoulli beam, VA loan math, and FIPS 180-4 SHA-256
+- `js/physics-math.js` — Closed-form GPU TCO, Tsiolkovsky propulsion, Euler-Bernoulli beam, rental mortgage cashflow math, and FIPS 180-4 SHA-256
 - `js/workbench-page.js` — Single-source page state controller (`App.page`)
 - `site.js` — Runtime boot, custom confirmation dialogs, and consent-card accessibility
 - `site-actions.js` — Registers all 7 `website_*` tools

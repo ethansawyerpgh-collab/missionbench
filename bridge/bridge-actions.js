@@ -12,13 +12,13 @@ class BridgeActions {
     actions.register(BridgeActions.getWorkbenchStateAction());
     actions.register(BridgeActions.simulateGpuPaybackAction());
     actions.register(BridgeActions.calculateAerospaceTradeAction());
-    actions.register(BridgeActions.calculateVaHousingAction());
+    actions.register(BridgeActions.calculateRentalCashflowAction());
   }
 
   static getWorkbenchStateAction() {
     return {
       name: "get_workbench_state",
-      description: "Read MissionBench's public GPU, aerospace, and VA presets, domain limits, and methodology facts (never includes any visitor's private scenarios or budget cap). Changes nothing.",
+      description: "Read MissionBench's public GPU, aerospace, and rental property presets, domain limits, and methodology facts (never includes any visitor's private scenarios or budget cap). Changes nothing.",
       effect: "read",
       availability: "bridge",
       callerOrigins: BridgeActions.EVERY_SITE,
@@ -38,7 +38,7 @@ class BridgeActions {
     return {
       gpuPresets: MissionCatalog.GPU_PRESETS.map((p) => ({ ...p })),
       aerospacePresets: MissionCatalog.AEROSPACE_PRESETS.map((p) => ({ ...p })),
-      vaPresets: MissionCatalog.VA_PRESETS.map((p) => ({ ...p })),
+      rentalPresets: MissionCatalog.RENTAL_PRESETS.map((p) => ({ ...p })),
       limits: { ...MissionCatalog.LIMITS },
       partners: {
         pricingBeacon: { ...MissionCatalog.PARTNERS.pricingBeacon },
@@ -118,10 +118,10 @@ class BridgeActions {
     };
   }
 
-  static calculateVaHousingAction() {
+  static calculateRentalCashflowAction() {
     return {
-      name: "calculate_va_housing",
-      description: "Compute deterministic VA loan funding fee, financed loan balance, monthly P&I, total outflow, and net monthly cashflow against BAH/rent. Public read-only math; changes nothing.",
+      name: "calculate_rental_cashflow",
+      description: "Compute deterministic rental mortgage upfront fee, financed loan balance, monthly P&I, PMI/MIP, total outflow, and net monthly cashflow against rent. Public read-only math; changes nothing.",
       effect: "read",
       availability: "bridge",
       callerOrigins: BridgeActions.EVERY_SITE,
@@ -132,8 +132,8 @@ class BridgeActions {
           "purchasePriceUsd",
           "downPaymentPct",
           "annualRatePct",
-          "fundingFeeStatus",
-          "monthlyBahOrRentUsd",
+          "loanProgram",
+          "monthlyRentUsd",
           "monthlyTaxInsuranceHoaUsd",
         ],
         properties: {
@@ -141,13 +141,13 @@ class BridgeActions {
           downPaymentPct: { type: "number", minimum: 0, maximum: 80, description: "Down payment percentage." },
           annualRatePct: { type: "number", minimum: 0.5, maximum: 18, description: "Annual mortgage interest rate (%)." },
           termYears: { type: "integer", minimum: 5, maximum: 40, description: "Loan term in years (default 30)." },
-          fundingFeeStatus: { type: "string", enum: ["first_use", "subsequent_use", "exempt"], description: "VA funding fee tier." },
-          monthlyBahOrRentUsd: { type: "number", minimum: 0, maximum: 25000, description: "Monthly BAH or rental offset (USD)." },
+          loanProgram: { type: "string", enum: ["conventional", "fha", "investor_dscr"], description: "Mortgage loan program." },
+          monthlyRentUsd: { type: "number", minimum: 0, maximum: 25000, description: "Monthly gross rental income (USD)." },
           monthlyTaxInsuranceHoaUsd: { type: "number", minimum: 0, maximum: 10000, description: "Monthly taxes, insurance, and HOA (USD)." },
           monthlyMaintenanceReserveUsd: { type: "number", minimum: 0, maximum: 5000, description: "Monthly maintenance reserve (USD, default 200)." },
         },
       },
-      execute: (args) => MissionMath.calculateVaHousing(args),
+      execute: (args) => MissionMath.calculateRentalCashflow(args),
     };
   }
 

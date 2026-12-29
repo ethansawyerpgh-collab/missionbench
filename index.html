@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>MissionBench — Open Agentic Compute &amp; Engineering Trade-Study Desk</title>
-  <meta name="description" content="Browser-native deterministic GPU payback, aerospace propulsion/beam, and VA housing trade-study workbench with a 3-agent Open Agentic Web assistant and cross-origin peer composition.">
+  <meta name="description" content="Browser-native deterministic GPU payback, aerospace propulsion/beam, and rental property cashflow trade-study workbench with a 3-agent Open Agentic Web assistant and cross-origin peer composition.">
   <link rel="stylesheet" href="styles.css">
   <script type="module" src="js/workbench-page.js"></script>
   <script type="module" src="site.js"></script>
@@ -15,7 +15,7 @@
       <div>
         <p class="eyebrow">Open Agentic Web &middot; Deterministic Trade-Study Desk</p>
         <h1>MissionBench</h1>
-        <p class="lede">Compare local GPU hardware vs. cloud APIs, verify aerospace propulsion &amp; beam margins, and underwrite VA housing cashflow in your browser — with zero server lock-in, SHA-256 trade-study seals, and cross-origin Open Agentic Web peers.</p>
+        <p class="lede">Compare local GPU hardware vs. cloud APIs, verify aerospace propulsion &amp; beam margins, and underwrite rental property cashflow in your browser — with zero server lock-in, SHA-256 trade-study seals, and cross-origin Open Agentic Web peers.</p>
       </div>
       <div class="header-badges" aria-label="Session status">
         <div class="badge"><span>State</span><strong id="workbench-version">v0</strong></div>
@@ -35,7 +35,7 @@
         <div class="tabs" role="tablist" aria-label="Calculator domains">
           <button type="button" id="tab-btn-gpu" class="tab-btn is-active" role="tab" aria-selected="true" aria-controls="panel-gpu">GPU vs Cloud ROI</button>
           <button type="button" id="tab-btn-aerospace" class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-aerospace">Aerospace &amp; Beam</button>
-          <button type="button" id="tab-btn-va_housing" class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-va_housing">VA Housing Cashflow</button>
+          <button type="button" id="tab-btn-rental_housing" class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-rental_housing">Rental Cashflow</button>
         </div>
       </div>
 
@@ -183,63 +183,63 @@
         </div>
       </div>
 
-      <!-- Panel 3: VA Housing -->
-      <div id="panel-va_housing" class="calc-panel" role="tabpanel" aria-labelledby="tab-btn-va_housing" hidden>
-        <form id="va-form" class="calc-grid">
+      <!-- Panel 3: Rental Property Cashflow -->
+      <div id="panel-rental_housing" class="calc-panel" role="tabpanel" aria-labelledby="tab-btn-rental_housing" hidden>
+        <form id="rental-form" class="calc-grid">
           <label class="span-2">
-            VA Loan Preset
-            <select id="va-preset"></select>
+            Rental Property Preset
+            <select id="rental-preset"></select>
           </label>
           <label>
             Purchase Price (USD)
-            <input id="va-price" type="number" min="50000" max="5000000" step="1000">
+            <input id="rental-price" type="number" min="50000" max="5000000" step="1000">
           </label>
           <label>
             Down Payment (%)
-            <input id="va-down" type="number" min="0" max="80" step="0.5">
+            <input id="rental-down" type="number" min="0" max="80" step="0.5">
           </label>
           <label>
             Annual Rate (%)
-            <input id="va-rate" type="number" min="0.5" max="18" step="0.05">
+            <input id="rental-rate" type="number" min="0.5" max="18" step="0.05">
           </label>
           <label>
             Loan Term (Years)
-            <input id="va-term" type="number" min="5" max="40" step="1">
+            <input id="rental-term" type="number" min="5" max="40" step="1">
           </label>
           <label>
-            Funding Fee Status
-            <select id="va-fee-status">
-              <option value="first_use">First Use (2.15% / 1.5% / 1.25%)</option>
-              <option value="subsequent_use">Subsequent Use (3.3% / 1.5% / 1.25%)</option>
-              <option value="exempt">Funding Fee Exempt (0%)</option>
+            Loan Program
+            <select id="rental-program">
+              <option value="conventional">Conventional (0% upfront; 0.5% PMI if &lt;20% down)</option>
+              <option value="fha">FHA (1.75% upfront MIP + 0.55% annual MIP)</option>
+              <option value="investor_dscr">Investor DSCR (1.5% points financed, 0% PMI)</option>
             </select>
           </label>
           <label>
-            Monthly BAH / Rent Offset ($)
-            <input id="va-bah" type="number" min="0" max="25000" step="25">
+            Monthly Gross Rent ($)
+            <input id="rental-rent" type="number" min="0" max="25000" step="25">
           </label>
           <label>
             Monthly Tax + Ins + HOA ($)
-            <input id="va-escrow" type="number" min="0" max="10000" step="10">
+            <input id="rental-escrow" type="number" min="0" max="10000" step="10">
           </label>
           <label>
             Monthly Maintenance Reserve ($)
-            <input id="va-maint" type="number" min="0" max="5000" step="10">
+            <input id="rental-maint" type="number" min="0" max="5000" step="10">
           </label>
           <div class="form-actions span-2">
-            <button type="submit" class="btn-primary">Calculate VA Cashflow</button>
-            <button type="button" id="stage-va-btn" class="btn-secondary">Stage onto Workbench</button>
+            <button type="submit" class="btn-primary">Calculate Rental Cashflow</button>
+            <button type="button" id="stage-rental-btn" class="btn-secondary">Stage onto Workbench</button>
           </div>
-          <p id="va-error" class="form-error span-2" role="alert" hidden></p>
+          <p id="rental-error" class="form-error span-2" role="alert" hidden></p>
         </form>
 
         <div class="results-box">
           <div class="kpi-row">
-            <div class="kpi"><span>Financed Loan</span><strong id="va-out-loan">—</strong></div>
-            <div class="kpi"><span>Monthly Outflow</span><strong id="va-out-outflow">—</strong></div>
-            <div class="kpi"><span>Monthly Net Cashflow</span><strong id="va-out-cashflow">—</strong></div>
+            <div class="kpi"><span>Financed Loan</span><strong id="rental-out-loan">—</strong></div>
+            <div class="kpi"><span>Monthly Outflow</span><strong id="rental-out-outflow">—</strong></div>
+            <div class="kpi"><span>Monthly Net Cashflow</span><strong id="rental-out-cashflow">—</strong></div>
           </div>
-          <p id="va-out-verdict" class="verdict-line"></p>
+          <p id="rental-out-verdict" class="verdict-line"></p>
         </div>
       </div>
     </section>
@@ -296,7 +296,7 @@
     <!-- Published Assistant Section (Official Reference Runtime Mount) -->
     <section id="assistant" class="assistant card" aria-labelledby="assistant-heading">
       <h2 id="assistant-heading">Ask MissionBench</h2>
-      <p>Run GPU payback, aerospace propulsion/beam, and VA housing trade studies, stage scenarios, seal SHA-256 dossiers after confirmation, and consult cross-origin Open Agentic Web peers for live cloud rate cards and grid carbon intensity.</p>
+      <p>Run GPU payback, aerospace propulsion/beam, and rental property cashflow trade studies, stage scenarios, seal SHA-256 dossiers after confirmation, and consult cross-origin Open Agentic Web peers for live cloud rate cards and grid carbon intensity.</p>
       <p class="assistant-note">Your messages and this page's data go to the LLM provider you choose in the settings below. You confirm every irreversible seal or revocation before it happens, and you approve every cross-origin partner call on its consent card.</p>
       <p id="assistant-status" role="status">Connecting the assistant… If this message stays, the assistant could not load. You can still use the page directly.</p>
       <div id="agent-app">
@@ -314,7 +314,7 @@
       <h2 id="facts-heading">Methodology, Privacy Boundary &amp; Linked Open Agentic Web Peers</h2>
       <dl class="facts-grid">
         <dt>Deterministic Math</dt>
-        <dd id="fact-methodology">GPU payback uses 30.4375 days/month for active + idle power kWh vs monthly cloud token spend. Rocket delta-v uses Tsiolkovsky with g0 = 9.80665 m/s^2. Beam bending checks Euler-Bernoulli max deflection against L/300 and max bending stress against FoS >= 2.0. VA loans apply standard 2026 funding-fee tiers (2.15% first use 0% down, 3.3% subsequent use 0% down, 1.5% at 5%+, 1.25% at 10%+, 0% exempt).</dd>
+        <dd id="fact-methodology">GPU payback uses 30.4375 days/month for active + idle power kWh vs monthly cloud token spend. Rocket delta-v uses Tsiolkovsky with g0 = 9.80665 m/s^2. Beam bending checks Euler-Bernoulli max deflection against L/300 and max bending stress against FoS >= 2.0. Rental underwriting models Conventional (0% upfront, 0.5% annual PMI under 20% down), FHA (1.75% upfront MIP + 0.55% annual MIP), and Investor DSCR (1.5% points financed, 0% PMI) programs.</dd>
         <dt>Privacy &amp; sly_data</dt>
         <dd id="fact-privacy">Your Private Budget Vault stays in browser memory only and is never transmitted to LLM routers or partner origins. Sealed studies emit a private seal code (study_seal_code) via sly_data visible only to you in chat.</dd>
         <dt>Scope Limits</dt>

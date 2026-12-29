@@ -282,21 +282,40 @@ class MissionBenchTest {
     assert.equal(beam.stiffnessPass, false);
     assert.equal(beam.strengthPass, false);
 
-    // 5. Hand-verified VA housing: $340,000, 0% down, first_use (2.15% = $7,310 -> $347,310 loan)
-    const va = MissionMath.calculateVaHousing({
+    // 5. Hand-verified rental cashflow: $340,000, 20% down ($68,000 -> $272,000 conventional loan, 0% upfront fee, $0 PMI)
+    const rental = MissionMath.calculateRentalCashflow({
       purchasePriceUsd: 340000,
-      downPaymentPct: 0,
-      annualRatePct: 6.25,
+      downPaymentPct: 20,
+      annualRatePct: 6.5,
       termYears: 30,
-      fundingFeeStatus: "first_use",
-      monthlyBahOrRentUsd: 2650,
+      loanProgram: "conventional",
+      monthlyRentUsd: 2850,
       monthlyTaxInsuranceHoaUsd: 520,
       monthlyMaintenanceReserveUsd: 220,
     });
-    assert.equal(va.ok, true);
-    assert.equal(va.fundingFeePct, 2.15);
-    assert.equal(va.fundingFeeUsd, 7310);
-    assert.equal(va.financedLoanUsd, 347310);
+    assert.equal(rental.ok, true);
+    assert.equal(rental.upfrontFeePct, 0);
+    assert.equal(rental.upfrontFeeUsd, 0);
+    assert.equal(rental.monthlyPmiUsd, 0);
+    assert.equal(rental.financedLoanUsd, 272000);
+    assert.ok(rental.monthlyNetCashflowUsd > 350);
+
+    // 5b. Hand-verified FHA: $325,000, 3.5% down ($11,375 -> $313,625 base + 1.75% = $5,488.44 -> $319,113.44 loan)
+    const fha = MissionMath.calculateRentalCashflow({
+      purchasePriceUsd: 325000,
+      downPaymentPct: 3.5,
+      annualRatePct: 6.15,
+      termYears: 30,
+      loanProgram: "fha",
+      monthlyRentUsd: 2650,
+      monthlyTaxInsuranceHoaUsd: 510,
+      monthlyMaintenanceReserveUsd: 220,
+    });
+    assert.equal(fha.ok, true);
+    assert.equal(fha.upfrontFeePct, 1.75);
+    assert.equal(fha.upfrontFeeUsd, 5488.44);
+    assert.equal(fha.financedLoanUsd, 319113.44);
+    assert.ok(fha.monthlyPmiUsd > 140);
   }
 
   static async testNetworkIsValid() {
@@ -676,7 +695,7 @@ class MissionBenchTest {
   }
 }
 
-test("deterministic GPU, aerospace, VA housing math and FIPS 180-4 SHA-256 match exact reference values", MissionBenchTest.testDeterministicPhysicsAndSha256);
+test("deterministic GPU, aerospace, rental cashflow math and FIPS 180-4 SHA-256 match exact reference values", MissionBenchTest.testDeterministicPhysicsAndSha256);
 test("network passes runtime validation, grounding, partner rules, and named sly_data policy", MissionBenchTest.testNetworkIsValid);
 test("agentTools match manifest and bridge shares only public read-only actions", MissionBenchTest.testActionsMatchManifestAndBridge);
 test("front agent runs read tool and stays under 16,000-character call budget", MissionBenchTest.testReadActionRunsAsToolAndWithinCallBudget);

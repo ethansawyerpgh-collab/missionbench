@@ -1,4 +1,4 @@
-// Pure deterministic engineering, compute-economics, VA housing math, and FIPS 180-4 SHA-256 seals.
+// Pure deterministic engineering, compute-economics, rental property cashflow math, and FIPS 180-4 SHA-256 seals.
 // Zero DOM access: shared identically by the browser page, action bridge, and Node tests.
 
 import { MissionCatalog } from "./catalog.js";
@@ -374,15 +374,15 @@ export class MissionMath {
   }
 
   /**
-   * VA Loan / PCS Housing Cashflow Underwriter (2026 VA funding-fee schedule).
+   * Rental Property Mortgage & Cashflow Underwriter (Conventional, FHA, and Investor DSCR programs).
    */
-  static calculateVaHousing(input) {
-    const status = input.fundingFeeStatus;
-    if (status !== "first_use" && status !== "subsequent_use" && status !== "exempt") {
+  static calculateRentalCashflow(input) {
+    const program = input.loanProgram;
+    if (program !== "conventional" && program !== "fha" && program !== "investor_dscr") {
       return {
         ok: false,
-        field: "fundingFeeStatus",
-        reason: 'Funding fee status must be "first_use", "subsequent_use", or "exempt".',
+        field: "loanProgram",
+        reason: 'Loan program must be "conventional", "fha", or "investor_dscr".',
       };
     }
     const checks = [
@@ -390,7 +390,7 @@ export class MissionMath {
       MissionMath.requireFiniteRange(input.downPaymentPct, "downPaymentPct", "Down Payment (%)", 0, 80),
       MissionMath.requireFiniteRange(input.annualRatePct, "annualRatePct", "Annual Interest Rate (%)", 0.5, 18),
       MissionMath.requireFiniteRange(input.termYears ?? 30, "termYears", "Loan Term (years)", 5, 40),
-      MissionMath.requireFiniteRange(input.monthlyBahOrRentUsd, "monthlyBahOrRentUsd", "Monthly BAH or Rent Offset (USD)", 0, 25000),
+      MissionMath.requireFiniteRange(input.monthlyRentUsd, "monthlyRentUsd", "Monthly Gross Rent (USD)", 0, 25000),
       MissionMath.requireFiniteRange(input.monthlyTaxInsuranceHoaUsd, "monthlyTaxInsuranceHoaUsd", "Monthly Tax + Insurance + HOA (USD)", 0, 10000),
       MissionMath.requireFiniteRange(input.monthlyMaintenanceReserveUsd ?? 200, "monthlyMaintenanceReserveUsd", "Monthly Maintenance Reserve (USD)", 0, 5000),
     ];
@@ -404,27 +404,34 @@ export class MissionMath {
     const downPct = Number(input.downPaymentPct);
     const annualRatePct = Number(input.annualRatePct);
     const termYears = Math.round(Number(input.termYears ?? 30));
-    const bah = Number(input.monthlyBahOrRentUsd);
+    const rent = Number(input.monthlyRentUsd);
     const escrows = Number(input.monthlyTaxInsuranceHoaUsd);
     const maint = Number(input.monthlyMaintenanceReserveUsd ?? 200);
 
-    let feePct = 0;
-    if (status === "first_use") {
-      feePct = downPct >= 10 ? 1.25 : downPct >= 5 ? 1.5 : 2.15;
-    } else if (status === "subsequent_use") {
-      feePct = downPct >= 10 ? 1.25 : downPct >= 5 ? 1.5 : 3.3;
+    let upfrontFeePct = 0;
+    let annualMipPct = 0;
+    if (program === "conventional") {
+      upfrontFeePct = 0;
+      annualMipPct = downPct < 20 ? 0.5 : 0;
+    } else if (program === "fha") {
+      upfrontFeePct = 1.75;
+      annualMipPct = 0.55;
+    } else if (program === "investor_dscr") {
+      upfrontFeePct = 1.5;
+      annualMipPct = 0;
     }
 
     const downPaymentUsd = price * (downPct / 100);
     const baseLoanUsd = price - downPaymentUsd;
-    const fundingFeeUsd = baseLoanUsd * (feePct / 100);
-    const financedLoanUsd = baseLoanUsd + fundingFeeUsd;
+    const upfrontFeeUsd = baseLoanUsd * (upfrontFeePct / 100);
+    const financedLoanUsd = baseLoanUsd + upfrontFeeUsd;
 
     const r = (annualRatePct / 100) / 12;
     const n = termYears * 12;
     const monthlyPI = financedLoanUsd * ((r * (1 + r) ** n) / (((1 + r) ** n) - 1));
-    const totalMonthlyOutflowUsd = monthlyPI + escrows + maint;
-    const monthlyNetCashflowUsd = bah - totalMonthlyOutflowUsd;
+    const monthlyPmiUsd = (financedLoanUsd * (annualMipPct / 100)) / 12;
+    const totalMonthlyOutflowUsd = monthlyPI + monthlyPmiUsd + escrows + maint;
+    const monthlyNetCashflowUsd = rent - totalMonthlyOutflowUsd;
 
     // First-year principal amortization paid down
     let balance = financedLoanUsd;
@@ -438,22 +445,24 @@ export class MissionMath {
 
     return {
       ok: true,
-      domain: "va_housing",
+      domain: "rental_housing",
       inputs: {
         purchasePriceUsd: price,
         downPaymentPct: downPct,
         annualRatePct,
         termYears,
-        fundingFeeStatus: status,
-        monthlyBahOrRentUsd: bah,
+        loanProgram: program,
+        monthlyRentUsd: rent,
         monthlyTaxInsuranceHoaUsd: escrows,
         monthlyMaintenanceReserveUsd: maint,
       },
       downPaymentUsd: MissionMath.round(downPaymentUsd, 2),
       downPaymentFormatted: MissionMath.money(downPaymentUsd),
-      fundingFeePct: feePct,
-      fundingFeeUsd: MissionMath.round(fundingFeeUsd, 2),
-      fundingFeeFormatted: MissionMath.money(fundingFeeUsd),
+      upfrontFeePct,
+      upfrontFeeUsd: MissionMath.round(upfrontFeeUsd, 2),
+      upfrontFeeFormatted: MissionMath.money(upfrontFeeUsd),
+      monthlyPmiUsd: MissionMath.round(monthlyPmiUsd, 2),
+      monthlyPmiFormatted: MissionMath.money(monthlyPmiUsd),
       financedLoanUsd: MissionMath.round(financedLoanUsd, 2),
       financedLoanFormatted: MissionMath.money(financedLoanUsd),
       monthlyPrincipalInterestUsd: MissionMath.round(monthlyPI, 2),
@@ -465,7 +474,7 @@ export class MissionMath {
       year1PrincipalPaydownUsd: MissionMath.round(year1PrincipalUsd, 2),
       year1PrincipalPaydownFormatted: MissionMath.money(year1PrincipalUsd),
       verdict: monthlyNetCashflowUsd >= 0
-        ? `Positive monthly margin of ${MissionMath.money(monthlyNetCashflowUsd)} after P&I, taxes/insurance, and maintenance reserve.`
+        ? `Positive monthly cashflow of ${MissionMath.money(monthlyNetCashflowUsd)} after P&I, mortgage insurance, taxes/insurance, and maintenance reserve.`
         : `Monthly out-of-pocket gap of ${MissionMath.money(Math.abs(monthlyNetCashflowUsd))} (offset by ${MissionMath.money(year1PrincipalUsd)} Year-1 principal paydown).`,
     };
   }

@@ -2,7 +2,7 @@
 import { App } from "./js/workbench-page.js";
 
 export class AssistantMount {
-  static GREETING = "I can calculate local GPU vs. cloud API break-even, aerospace propulsion/beam margins, and VA housing cashflow, stage scenarios on your workbench, seal or revoke SHA-256 trade studies after you confirm, and ask Pricing Beacon or CarbonPulse Oracle after your consent.";
+  static GREETING = "I can calculate local GPU vs. cloud API break-even, aerospace propulsion/beam margins, and rental property cashflow, stage scenarios on your workbench, seal or revoke SHA-256 trade studies after you confirm, and ask Pricing Beacon or CarbonPulse Oracle after your consent.";
 
   static DIALOGS = {
     commit_trade_study: {

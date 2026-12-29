@@ -106,32 +106,32 @@ export class MissionCatalog {
     },
   ];
 
-  static VA_PRESETS = [
+  static RENTAL_PRESETS = [
     {
-      id: "va-first-use-duplex",
-      name: "First-Use VA 0%-Down Duplex",
+      id: "conventional-duplex",
+      name: "Conventional 20%-Down Duplex",
       purchasePriceUsd: 340000,
-      downPaymentPct: 0,
-      annualRatePct: 6.25,
+      downPaymentPct: 20,
+      annualRatePct: 6.5,
       termYears: 30,
-      fundingFeeStatus: "first_use",
-      monthlyBahOrRentUsd: 2650,
+      loanProgram: "conventional",
+      monthlyRentUsd: 2850,
       monthlyTaxInsuranceHoaUsd: 520,
       monthlyMaintenanceReserveUsd: 220,
-      notes: "Standard first-use VA entitlement with 2.15% funding fee financed into loan.",
+      notes: "Standard 20%-down conventional duplex investment with zero PMI and positive rent coverage.",
     },
     {
-      id: "va-exempt-single-family",
-      name: "Fee-Exempt VA Single-Family Home",
-      purchasePriceUsd: 385000,
-      downPaymentPct: 5,
-      annualRatePct: 6.0,
+      id: "fha-starter-home",
+      name: "FHA 3.5%-Down Multi-Unit Home",
+      purchasePriceUsd: 325000,
+      downPaymentPct: 3.5,
+      annualRatePct: 6.15,
       termYears: 30,
-      fundingFeeStatus: "exempt",
-      monthlyBahOrRentUsd: 2950,
-      monthlyTaxInsuranceHoaUsd: 560,
-      monthlyMaintenanceReserveUsd: 240,
-      notes: "VA funding fee exempt scenario with 5% down payment.",
+      loanProgram: "fha",
+      monthlyRentUsd: 2650,
+      monthlyTaxInsuranceHoaUsd: 510,
+      monthlyMaintenanceReserveUsd: 220,
+      notes: "Owner-occupied FHA 3.5%-down multi-unit scenario with 1.75% upfront MIP financed and 0.55% annual MIP.",
     },
   ];
 
@@ -168,15 +168,15 @@ export class MissionCatalog {
     return MissionCatalog.AEROSPACE_PRESETS.map((item) => item.id);
   }
 
-  static vaPresetIds() {
-    return MissionCatalog.VA_PRESETS.map((item) => item.id);
+  static rentalPresetIds() {
+    return MissionCatalog.RENTAL_PRESETS.map((item) => item.id);
   }
 
   static allPresetIds() {
     return [
       ...MissionCatalog.gpuPresetIds(),
       ...MissionCatalog.aerospacePresetIds(),
-      ...MissionCatalog.vaPresetIds(),
+      ...MissionCatalog.rentalPresetIds(),
     ];
   }
 
@@ -191,9 +191,9 @@ export class MissionCatalog {
         return { domain: "aerospace", preset: item };
       }
     }
-    for (const item of MissionCatalog.VA_PRESETS) {
+    for (const item of MissionCatalog.RENTAL_PRESETS) {
       if (item.id === presetId) {
-        return { domain: "va_housing", preset: item };
+        return { domain: "rental_housing", preset: item };
       }
     }
     return null;

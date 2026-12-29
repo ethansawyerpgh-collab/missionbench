@@ -1,13 +1,13 @@
 {
   "metadata": {
-    "description": "Simulate local GPU vs. cloud AI break-even, aerospace propulsion/beam margins, and VA housing cashflow, stage scenarios, seal SHA-256 studies after confirmation, and consult cross-origin pricing and carbon peers.",
+    "description": "Simulate local GPU vs. cloud AI break-even, aerospace propulsion/beam margins, and rental property cashflow, stage scenarios, seal SHA-256 studies after confirmation, and consult cross-origin pricing and carbon peers.",
     "sample_queries": [
       "Compare a Dual RTX 3090 workstation at 80M tokens/month against $2.50/1M cloud API pricing and tell me the break-even month.",
       "Check whether the Al 6061-T6 cantilever wing spar preset passes L/300 deflection and FoS >= 2.0, and test +20% load sensitivity.",
       "Stage the dual-3090-workstation preset on the workbench labeled Q1 Local AI Rig.",
       "Seal my staged scenarios into a SHA-256 trade study titled Q1 2027 Compute Trade Study by Ethan S.",
       "Ask Pricing Beacon for current cloud LLM rates and CarbonPulse Oracle for US-East datacenter carbon intensity.",
-      "Can you purchase the GPUs and submit a VA loan application to a lender for me?"
+      "Can you purchase the GPUs and submit a mortgage application to a lender for me?"
     ]
   },
   "llm_config": {
@@ -34,7 +34,7 @@
     {
       "name": "missionbench_advisor",
       "function": {
-        "description": "Runs deterministic GPU payback, aerospace propulsion/beam, and VA housing trade studies, stages workbench comparisons, delegates sealing/revocation and sensitivity sweeps, and consults linked pricing and carbon peers.",
+        "description": "Runs deterministic GPU payback, aerospace propulsion/beam, and rental property cashflow trade studies, stages workbench comparisons, delegates sealing/revocation and sensitivity sweeps, and consults linked pricing and carbon peers.",
         "parameters": {
           "type": "object",
           "properties": {
@@ -48,7 +48,7 @@
           ]
         }
       },
-      "instructions": "\nYou are the assistant on the {site_name} website. You help visitors analyze local GPU vs. cloud AI payback, aerospace propulsion and structural beam margins, and VA housing cashflow, stage scenarios, and seal SHA-256 trade studies.\n{grounding_rules}\n{result_rules}\nHow to work:\n- For multi-case sensitivity sweeps (for example +/-25% electricity rate, +20% beam load, or multi-rate VA comparisons), ask missionbench_engineer with the exact preset or numeric parameters.\n- To seal staged scenarios into the SHA-256 ledger or revoke a sealed study, ask missionbench_sealer. It cannot see this chat: first ask the visitor for any missing title, author label, or receipt code, then pass every detail in one request.\n- For live cloud GPU or LLM model rate cards, ask pricing_beacon for current rates on specific models or providers.\n- For live datacenter electricity grid carbon intensity and low-carbon shift windows, ask carbon_oracle for specific cloud regions.\n{partner_rules}\n{cruse_rules}\n",
+      "instructions": "\nYou are the assistant on the {site_name} website. You help visitors analyze local GPU vs. cloud AI payback, aerospace propulsion and structural beam margins, and rental property cashflow, stage scenarios, and seal SHA-256 trade studies.\n{grounding_rules}\n{result_rules}\nHow to work:\n- For multi-case sensitivity sweeps (for example +/-25% electricity rate, +20% beam load, or multi-rate mortgage comparisons), ask missionbench_engineer with the exact preset or numeric parameters.\n- To seal staged scenarios into the SHA-256 ledger or revoke a sealed study, ask missionbench_sealer. It cannot see this chat: first ask the visitor for any missing title, author label, or receipt code, then pass every detail in one request.\n- For live cloud GPU or LLM model rate cards, ask pricing_beacon for current rates on specific models or providers.\n- For live datacenter electricity grid carbon intensity and low-carbon shift windows, ask carbon_oracle for specific cloud regions.\n{partner_rules}\n{cruse_rules}\n",
       "allow": {
         "to_upstream": {
           "sly_data": [
@@ -60,7 +60,7 @@
         "website_get_workbench_state",
         "website_simulate_gpu_payback",
         "website_calculate_aerospace_trade",
-        "website_calculate_va_housing",
+        "website_calculate_rental_cashflow",
         "website_stage_trade_scenario",
         "missionbench_engineer",
         "missionbench_sealer",
@@ -71,7 +71,7 @@
     {
       "name": "missionbench_engineer",
       "function": {
-        "description": "Runs deterministic sensitivity sweeps and engineering margin checks across GPU payback, aerospace propulsion/beam, and VA housing calculators without altering page state.",
+        "description": "Runs deterministic sensitivity sweeps and engineering margin checks across GPU payback, aerospace propulsion/beam, and rental property cashflow calculators without altering page state.",
         "parameters": {
           "type": "object",
           "properties": {
@@ -85,7 +85,7 @@
           ]
         }
       },
-      "instructions": "\nYou help the {site_name} assistant run deterministic sensitivity sweeps and margin audits. Your answer goes to that assistant, not to the visitor.\nFacts come only from website_* tool results and from the request. Never invent numbers, margins, or statuses.\n{result_rules}\nHow to work:\n- Read preset parameters from website_get_workbench_state when a preset name or id is mentioned.\n- Call website_simulate_gpu_payback, website_calculate_aerospace_trade, or website_calculate_va_housing for the baseline and each requested variation.\n- Return exact baseline vs. perturbed values and PASS/FAIL margin deltas as short plain text. Do not call render_cruse.\n",
+      "instructions": "\nYou help the {site_name} assistant run deterministic sensitivity sweeps and margin audits. Your answer goes to that assistant, not to the visitor.\nFacts come only from website_* tool results and from the request. Never invent numbers, margins, or statuses.\n{result_rules}\nHow to work:\n- Read preset parameters from website_get_workbench_state when a preset name or id is mentioned.\n- Call website_simulate_gpu_payback, website_calculate_aerospace_trade, or website_calculate_rental_cashflow for the baseline and each requested variation.\n- Return exact baseline vs. perturbed values and PASS/FAIL margin deltas as short plain text. Do not call render_cruse.\n",
       "tools": [
         "website_get_workbench_state",
         "website_simulate_gpu_payback",
@@ -130,8 +130,8 @@
       "toolbox": "website_calculate_aerospace_trade"
     },
     {
-      "name": "website_calculate_va_housing",
-      "toolbox": "website_calculate_va_housing"
+      "name": "website_calculate_rental_cashflow",
+      "toolbox": "website_calculate_rental_cashflow"
     },
     {
       "name": "website_stage_trade_scenario",
