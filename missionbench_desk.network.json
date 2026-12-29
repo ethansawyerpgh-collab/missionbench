@@ -90,7 +90,7 @@
         "website_get_workbench_state",
         "website_simulate_gpu_payback",
         "website_calculate_aerospace_trade",
-        "website_calculate_va_housing"
+        "website_calculate_rental_cashflow"
       ]
     },
     {
