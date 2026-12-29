@@ -2,6 +2,9 @@
 
 **Live Site:** `https://ethansawyerpgh-collab.github.io/missionbench/`  
 **Agent Network URL:** `https://ethansawyerpgh-collab.github.io/missionbench/missionbench_desk`  
+**90-Second Demo Video:** https://youtu.be/_2m0vSCXLMY  
+**Devpost Submission:** https://devpost.com/software/missionbench  
+**Upstream Open Agentic Web PR:** https://github.com/cognizant-ai-labs/agentic-web/pull/452 *(Merged)*  
 **License:** MIT
 
 MissionBench is a 100% static, browser-native Open Agentic Website that runs closed-form local GPU vs. cloud API payback modeling, aerospace propulsion (Tsiolkovsky rocket equation) & structural beam (Euler-Bernoulli bending/stiffness) margin checks, and rental property mortgage cashflow underwriting — directly in the visitor's browser with **zero backend servers**.
